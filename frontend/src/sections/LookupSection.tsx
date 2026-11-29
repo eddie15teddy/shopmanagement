@@ -40,6 +40,7 @@ export default function LookupSection() {
   const setSelectedCustomerId = useStore(
     (state) => state.setSelectedCustomerId,
   );
+  const selectedCustomerId = useStore((state) => state.selectedCustomerId);
   const setAllCustomers = useStore((state) => state.setAllCustomers);
   const updateSelectedCustomer = useStore(
     (state) => state.updateSelectedCustomer,
@@ -49,7 +50,6 @@ export default function LookupSection() {
   const [saveButtonLoading, setSaveButtonLoading] = useState(false);
   const [tabValue, setTabValue] = useState(0);
   const [resultMessage, setResultMessage] = useState("");
-  const [selectedCustomerIndex, setSelectedCustomerIndex] = useState(-1);
   // whats held in the form. Might not be a real customer
   const [localCustomer, setLocalCustomer] = useState(createEmptyCustomer());
 
@@ -131,7 +131,7 @@ export default function LookupSection() {
 
   function unselectCustomer() {
     setSelectedCustomerId("");
-    setSelectedCustomerIndex(-1);
+    setLocalCustomer(createEmptyCustomer());
   }
 
   async function onSaveButtonClick() {
@@ -143,13 +143,22 @@ export default function LookupSection() {
 
     if (data === null) return null;
 
-    setSelectedCustomerIndex(-1);
     setLocalCustomer(data);
-    updateSelectedCustomer(data);
+
+    if (selectedCustomerId === data.phoneNumber) {
+      // user updated existing customer
+      updateSelectedCustomer(data);
+    }
+    else {
+      // user added new customer
+      setAllCustomers([data, ... allCustomers])
+      setSelectedCustomerId(data.phoneNumber);
+    }
   }
 
   function handleTabChange(newTabValue: number) {
-    unselectCustomer();
+    // unselected customer when switching to tabs other than "edit"
+    if (newTabValue != 2) unselectCustomer();
     // refresh the list when switching out of "edit" tab
     if (tabValue == 2 && newTabValue != 2) {
       setLocalCustomer(createEmptyCustomer());
@@ -162,8 +171,6 @@ export default function LookupSection() {
   }
 
   function handleCustomerClick(index: number) {
-    setSelectedCustomerIndex(index);
-
     if (tabValue == 0) {
       // list tab
       setSelectedCustomerId(filteredCustomers[index].phoneNumber);
@@ -257,7 +264,7 @@ export default function LookupSection() {
                 >
                   <CustomerCard
                     customer={customer}
-                    selected={index == selectedCustomerIndex}
+                    selected={customer.phoneNumber == selectedCustomerId}
                   />
                 </Box>
               ))}
