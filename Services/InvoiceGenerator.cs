@@ -44,12 +44,12 @@ public class InvoiceDocument : IDocument
             {
                 col.Item().Text(_data.Estimate ? "ESTIMATE" : "INVOICE").Bold().FontSize(20);
                 if (_data.Estimate == false)
-                    col.Item().Text($"InvoiceNumber: {_data.WorkOrderDto.WorkOrderId}");
+                    col.Item().Text($"Invoice Number: {_data.WorkOrderDto.WorkOrderId}");
 
                 // Get current date in Winnipeg (as opposed to server location)
                 var timeZoneId = OperatingSystem.IsWindows()
                     ? "Central Standard Time"
-                    : "America/Winnipeg"; 
+                    : "America/Winnipeg";
                 var wpgDateTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById(timeZoneId));
                 col.Item().Text($"Date: {wpgDateTime:yyyy-MM-dd}");
             });
@@ -94,9 +94,8 @@ public class InvoiceDocument : IDocument
 
         col.Item().Row(row =>
         {
-            // Left side (optional message)
-            row.RelativeItem().AlignLeft().Text($"Notes:\n{_data.Notes}").FontSize(10);
-            row.RelativeItem().AlignLeft().Text("Thank you for your business").FontSize(10);
+            // Left side (Payments)
+            row.RelativeItem().AlignLeft().Element(c => ComposePaymentsTable(c, _data.WorkOrderDto.Payments));
 
             // Right side (totals)
             row.ConstantItem(250).AlignRight().Element(ComposeTotals);
@@ -121,12 +120,12 @@ public class InvoiceDocument : IDocument
     private static string FormatPhoneNumber(string? phoneNumber)
     {
 
-        if(phoneNumber != null && phoneNumber.Length == 10)
+        if (phoneNumber != null && phoneNumber.Length == 10)
         {
             string areaCode = "(" + phoneNumber[0..3] + ")";
             string number = phoneNumber[3..6] + "-" + phoneNumber[6..10];
 
-            return  areaCode + " " + number;
+            return areaCode + " " + number;
         }
 
         return phoneNumber ?? "";
@@ -161,6 +160,30 @@ public class InvoiceDocument : IDocument
         });
     }
 
+    private void ComposePaymentsTable(IContainer container, WorkOrderLineDto[] payments)
+    {
+        container.Column(col =>
+        {
+            col.Item().Text("Payments").Bold().FontSize(14);
+
+            col.Item().Table(table =>
+            {
+                table.ColumnsDefinition(columns =>
+                {
+                    columns.RelativeColumn();
+                    columns.RelativeColumn();
+                });
+
+
+                foreach (var payment in payments)
+                {
+                    table.Cell().Text(payment.Name.Trim());
+                    table.Cell().Text($"{payment.Cost:C}");
+                }
+            });
+        });
+    }
+
     private void ComposeVehicle(IContainer container)
     {
         var vehicle = _data.Vehicle;
@@ -190,23 +213,30 @@ public class InvoiceDocument : IDocument
 
             void Row(string label, decimal value, bool bold = false)
             {
-                table.Cell().Text(label).SemiBold();
-                table.Cell().AlignRight().Text($"{value:C}").SemiBold();
+                var leftCell = table.Cell().Text(label);
+                if (bold) leftCell.ExtraBold();
+
+                if (value != null)
+                {
+                    var rightCell = table.Cell().AlignRight().Text($"{value:C}");
+                    if (bold) rightCell.ExtraBold();
+                }
+                else
+                    table.Cell();
             }
+
+            table.Cell().Text("Totals").Bold().FontSize(14);
+            table.Cell();
 
             Row("Subtotal", _data.WorkOrderDto.Subtotal);
             Row("Tax", _data.WorkOrderDto.TaxAmount);
 
-            table.Cell().Text("Grand Total").Bold();
-            table.Cell().AlignRight().Text($"{_data.WorkOrderDto.GrandTotal:C}").Bold();
+            Row("Grand Total", _data.WorkOrderDto.GrandTotal);
 
             if (_data.Estimate == false)
             {
-                table.Cell().Text("Paid").Bold();
-                table.Cell().AlignRight().Text($"{_data.WorkOrderDto.PaymentsTotal:C}").Bold();
-
-                table.Cell().Text("Amount Due").Bold().FontSize(12);
-                table.Cell().AlignRight().Text($"{_data.WorkOrderDto.AmountDue:C}").Bold().FontSize(12);
+                Row("Paid", _data.WorkOrderDto.PaymentsTotal);
+                Row("Amount Due", _data.WorkOrderDto.AmountDue, true);
             }
         });
     }
