@@ -6,6 +6,7 @@ public class WorkOrderDto
     public int VehicleId { get; set; }
     public DateOnly Date { get; set; }
     public string Notes { get; set; } = "";
+    public string InvoiceNotes { get; set; } = "";
     public bool TaxFree { get; set; } = false;
 
     public decimal LabourTotal { get; set; }

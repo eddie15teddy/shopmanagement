@@ -10,6 +10,7 @@ public class WorkOrder
     public DateOnly Date { get; set; }
     public decimal TaxRate { get; set; }
     public string Notes { get; set; } = "";
+    public string? InvoiceNotes { get; set; }
 
     public ICollection<WorkOrderLine> WorkOrderLines { get; set; } = [];
     public Vehicle? Vehicle { get; set; }

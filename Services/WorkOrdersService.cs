@@ -122,6 +122,7 @@ public class WorkOrdersService
             VehicleId = workOrder.VehicleId,
             Date = workOrder.Date,
             Notes = workOrder.Notes,
+            InvoiceNotes = workOrder.InvoiceNotes ?? "",
             TaxFree = taxFree,
 
             LabourTotal = labourTotal,
@@ -167,6 +168,7 @@ public class WorkOrdersService
             // Update work order and add work order lines
             workOrder.Date = dto.Date;
             workOrder.Notes = dto.Notes;
+            workOrder.InvoiceNotes = dto.InvoiceNotes;
             workOrder.TaxRate = GetTaxRate(dto.TaxFree);
 
             var lines = new List<WorkOrderLine>();

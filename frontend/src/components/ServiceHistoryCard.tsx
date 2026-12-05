@@ -139,6 +139,13 @@ export default function ServiceHistoryCard({ workOrder }: props) {
     }));
   }
 
+  function handleInvoiceNotesEdit(event: React.ChangeEvent<HTMLInputElement>) {
+    setLocalWorkOrder((prev: WorkOrder) => ({
+      ...prev,
+      invoiceNotes: event.target.value,
+    }));
+  }
+
   function toggleTaxFreeCheckbox() {
     setLocalWorkOrder((prev) => ({
       ...prev,
@@ -414,7 +421,7 @@ export default function ServiceHistoryCard({ workOrder }: props) {
       </Stack>
 
       <Box sx={spacerSx} />
-      <Typography fontWeight={700}>Notes</Typography>
+      <Typography fontWeight={700}>Private Notes</Typography>
       <Typography sx={itemListSx} display={editMode ? "none" : "inline"}>
         {localWorkOrder.notes}
       </Typography>
@@ -422,6 +429,19 @@ export default function ServiceHistoryCard({ workOrder }: props) {
         sx={{ ...itemListSx, display: editMode ? "inline" : "none" }}
         value={localWorkOrder.notes}
         onChange={handleNotesEdit}
+        fullWidth
+        multiline
+      />
+
+      <Box sx={spacerSx} />
+      <Typography fontWeight={700}>Invoice Notes</Typography>
+      <Typography sx={itemListSx} display={editMode ? "none" : "inline"}>
+        {localWorkOrder.invoiceNotes}
+      </Typography>
+      <TextField
+        sx={{ ...itemListSx, display: editMode ? "inline" : "none" }}
+        value={localWorkOrder.invoiceNotes}
+        onChange={handleInvoiceNotesEdit}
         fullWidth
         multiline
       />

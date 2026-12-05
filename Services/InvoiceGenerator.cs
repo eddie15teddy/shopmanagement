@@ -51,7 +51,16 @@ public class InvoiceDocument : IDocument
                     ? "Central Standard Time"
                     : "America/Winnipeg";
                 var wpgDateTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById(timeZoneId));
-                col.Item().Text($"Date: {wpgDateTime:yyyy-MM-dd}");
+                col.Item().Text($"Print Date: {wpgDateTime:yyyy-MM-dd}");
+
+                // Page number
+                col.Item().Text(text =>
+                {
+                    text.Span("Page ");
+                    text.CurrentPageNumber();
+                    text.Span(" of ");
+                    text.TotalPages();
+                });
             });
         });
     }
@@ -82,6 +91,17 @@ public class InvoiceDocument : IDocument
             if (_data.WorkOrderDto.Parts.Count() > 0)
             {
                 col.Item().Element(c => ComposeTable(c, $"Parts - ${_data.WorkOrderDto.PartsTotal}", _data.WorkOrderDto.Parts));
+            }
+
+            // Notes section
+            if (_data.WorkOrderDto.InvoiceNotes.Length > 0)
+            {
+                col.Item().Column(item =>
+                {
+                    item.Item().Text("Notes").Bold().FontSize(14);
+                    item.Item().Text(_data.WorkOrderDto.InvoiceNotes);
+                });
+
             }
         });
     }
@@ -143,12 +163,6 @@ public class InvoiceDocument : IDocument
                 {
                     columns.RelativeColumn();
                     columns.ConstantColumn(100);
-                });
-
-                table.Header(header =>
-                {
-                    header.Cell().Text("Item").Bold();
-                    header.Cell().AlignRight().Text("Cost").Bold();
                 });
 
                 foreach (var item in items)
@@ -216,13 +230,8 @@ public class InvoiceDocument : IDocument
                 var leftCell = table.Cell().Text(label);
                 if (bold) leftCell.ExtraBold();
 
-                if (value != null)
-                {
-                    var rightCell = table.Cell().AlignRight().Text($"{value:C}");
-                    if (bold) rightCell.ExtraBold();
-                }
-                else
-                    table.Cell();
+                var rightCell = table.Cell().AlignRight().Text($"{value:C}");
+                if (bold) rightCell.ExtraBold();
             }
 
             table.Cell().Text("Totals").Bold().FontSize(14);

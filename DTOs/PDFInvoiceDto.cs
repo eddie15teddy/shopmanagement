@@ -14,8 +14,7 @@ public class Shop
 public class InvoiceDataDto
 {
     public bool Estimate { get; set; } = false;
-    public string InvoiceNumber { get; set; } = "";
-    public string Notes { get; set; } = "";
+    public string InvoiceNumber { get; set; } = "";    
     public Shop Shop { get; set; }
     public Customer Customer { get; set; }
     public Vehicle Vehicle { get; set; }
