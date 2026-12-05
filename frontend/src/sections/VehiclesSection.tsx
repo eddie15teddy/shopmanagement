@@ -87,7 +87,7 @@ export default function VehiclesSection() {
       <Box sx={headerSx}>
         <Typography variant="h5">Vehicles</Typography>
         <IconButton
-          disabled={selectedCustomer?.phoneNumber === ""}
+          disabled={!selectedCustomer}
           color="primary"
           onClick={() => setVehicleModalInfoOpen(true)}
         >
