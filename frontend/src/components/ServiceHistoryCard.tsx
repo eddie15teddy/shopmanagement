@@ -134,10 +134,10 @@ export default function ServiceHistoryCard({ workOrder }: props) {
     setDeleteButtonLoading(false);
   }
 
-  function handleInvoiceNotesEdit(event: React.ChangeEvent<HTMLInputElement>) {
+  function handleNotesEdit(event: React.ChangeEvent<HTMLInputElement>) {
     setLocalWorkOrder((prev: WorkOrder) => ({
       ...prev,
-      invoiceNotes: event.target.value,
+      notes: event.target.value,
     }));
   }
 
@@ -402,14 +402,14 @@ export default function ServiceHistoryCard({ workOrder }: props) {
       </Stack>
 
       <Box sx={spacerSx} />
-      <Typography fontWeight={700}>Invoice Notes</Typography>
+      <Typography fontWeight={700}>Notes</Typography>
       <Typography sx={itemListSx} display={editMode ? "none" : "inline"}>
-        {localWorkOrder.invoiceNotes}
+        {localWorkOrder.notes}
       </Typography>
       <TextField
         sx={{ ...itemListSx, display: editMode ? "inline" : "none" }}
-        value={localWorkOrder.invoiceNotes}
-        onChange={handleInvoiceNotesEdit}
+        value={localWorkOrder.notes}
+        onChange={handleNotesEdit}
         fullWidth
         multiline
       />
