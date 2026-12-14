@@ -24,6 +24,7 @@ import LineItemModal from "./LineItemModal";
 import YesNoModal from "./YesNoModal";
 import { makeRequest } from "../apiClient";
 import { useStore } from "../store";
+import PrintModal from "./PrintModal";
 
 interface props {
   workOrder: WorkOrder;
@@ -72,7 +73,7 @@ export default function ServiceHistoryCard({ workOrder }: props) {
   const [localWorkOrder, setLocalWorkOrder] = useState(workOrder);
   const [deleteButtonLoading, setDeleteButtonLoading] = useState(false);
   const [saveButtonLoading, setSaveButtonLoading] = useState(false);
-  const [printButtonLoading, setPrintButtonLoading] = useState(false);
+  const [printModalOpen, setPrintModalOpen] = useState(false);
 
   useEffect(() => {
     setLocalWorkOrder(workOrder);
@@ -85,7 +86,9 @@ export default function ServiceHistoryCard({ workOrder }: props) {
   const [lineItemType, setLineItemType] = useState<LineItemType>();
   const [lineItemModalTitle, setLineItemModalTitle] = useState("");
 
-  async function updateWorkOrder(workOrder: UpdateWorkOrderRequest): Promise<boolean> {
+  async function updateWorkOrder(
+    workOrder: UpdateWorkOrderRequest,
+  ): Promise<boolean> {
     const path = "/work_orders/" + workOrder.workOrderId;
 
     const returnedWorkOrder = await makeRequest<WorkOrder>(
@@ -118,10 +121,9 @@ export default function ServiceHistoryCard({ workOrder }: props) {
       const success = await updateWorkOrder(request);
       setSaveButtonLoading(false);
 
-      if(success)
-        setEditMode(false);
+      if (success) setEditMode(false);
     } else {
-    setEditMode((prev) => !prev);
+      setEditMode((prev) => !prev);
     }
   }
 
@@ -130,13 +132,6 @@ export default function ServiceHistoryCard({ workOrder }: props) {
     setDeleteButtonLoading(true);
     await deleteWorkOrder(workOrder.workOrderId);
     setDeleteButtonLoading(false);
-  }
-
-  function handleNotesEdit(event: React.ChangeEvent<HTMLInputElement>) {
-    setLocalWorkOrder((prev: WorkOrder) => ({
-      ...prev,
-      notes: event.target.value,
-    }));
   }
 
   function handleInvoiceNotesEdit(event: React.ChangeEvent<HTMLInputElement>) {
@@ -285,20 +280,6 @@ export default function ServiceHistoryCard({ workOrder }: props) {
     setLocalWorkOrder(workOrder);
   }
 
-  async function handlePrintButtonClick() {
-    const path = "/work_orders/" + workOrder.workOrderId + "/invoice";
-
-    setPrintButtonLoading(true);
-    const blob = await makeRequest<Blob>("GET", path, undefined, "blob");
-    setPrintButtonLoading(false);
-
-    if (blob === null) return null;
-
-    const pdfUrl = URL.createObjectURL(blob);
-
-    window.open(pdfUrl, "_blank");
-  }
-
   const deleteButtonSx = {
     display: editMode ? "inline" : "none",
   };
@@ -421,19 +402,6 @@ export default function ServiceHistoryCard({ workOrder }: props) {
       </Stack>
 
       <Box sx={spacerSx} />
-      <Typography fontWeight={700}>Private Notes</Typography>
-      <Typography sx={itemListSx} display={editMode ? "none" : "inline"}>
-        {localWorkOrder.notes}
-      </Typography>
-      <TextField
-        sx={{ ...itemListSx, display: editMode ? "inline" : "none" }}
-        value={localWorkOrder.notes}
-        onChange={handleNotesEdit}
-        fullWidth
-        multiline
-      />
-
-      <Box sx={spacerSx} />
       <Typography fontWeight={700}>Invoice Notes</Typography>
       <Typography sx={itemListSx} display={editMode ? "none" : "inline"}>
         {localWorkOrder.invoiceNotes}
@@ -478,10 +446,7 @@ export default function ServiceHistoryCard({ workOrder }: props) {
             {editMode ? "Save" : "Edit"}
           </Button>
           {!editMode && (
-            <IconButton
-              onClick={handlePrintButtonClick}
-              loading={printButtonLoading}
-            >
+            <IconButton onClick={() => setPrintModalOpen(true)}>
               <PrintIcon />
             </IconButton>
           )}
@@ -499,6 +464,11 @@ export default function ServiceHistoryCard({ workOrder }: props) {
         title="Delete this work order?"
         onYesClick={handleWorkOrderDelete}
         onNoClick={() => setDeleteModalOpen(false)}
+      />
+      <PrintModal
+        workOrder={workOrder}
+        isOpen={printModalOpen}
+        onClose={() => setPrintModalOpen(false)}
       />
     </Stack>
   );

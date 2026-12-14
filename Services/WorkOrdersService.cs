@@ -58,9 +58,7 @@ public class WorkOrdersService
 
         _db.WorkOrders.Add(newWorkOrder);
 
-        // touch vehicle and customer
-        TouchCustomerAndVehicle(vehicle);
-
+        await TouchCustomerAndVehicle(vehicle.VehicleId);
         await _db.SaveChangesAsync();
 
         return new WorkOrderDto
@@ -123,6 +121,7 @@ public class WorkOrdersService
             Date = workOrder.Date,
             Notes = workOrder.Notes,
             InvoiceNotes = workOrder.InvoiceNotes ?? "",
+            InvoiceDate = workOrder.InvoiceDate,
             TaxFree = taxFree,
 
             LabourTotal = labourTotal,
@@ -168,7 +167,6 @@ public class WorkOrdersService
             // Update work order and add work order lines
             workOrder.Date = dto.Date;
             workOrder.Notes = dto.Notes;
-            workOrder.InvoiceNotes = dto.InvoiceNotes;
             workOrder.TaxRate = GetTaxRate(dto.TaxFree);
 
             var lines = new List<WorkOrderLine>();
@@ -207,14 +205,11 @@ public class WorkOrdersService
 
             await _db.WorkOrderLines.AddRangeAsync(lines);
 
-            // Touch customer and vehicle order
-            var vehicle = await _db.Vehicles.FindAsync(workOrder.VehicleId);
-            if (vehicle != null)
-                TouchCustomerAndVehicle(vehicle);
+            await TouchCustomerAndVehicle(workOrder.VehicleId);
 
             await _db.SaveChangesAsync();
-
             await transaction.CommitAsync();
+
         }
         catch
         {
@@ -229,7 +224,23 @@ public class WorkOrdersService
 
     }
 
-    public async Task<byte[]?> GenerateInvoice(int workOrderId)
+    public async Task<WorkOrderDto?> UpdateInvoiceData(int workOrderId, UpdateInvoiceDataDto dto)
+    {
+        var workOrder = await _db.WorkOrders.Where(item => item.WorkOrderId == workOrderId).FirstOrDefaultAsync();
+
+        if (workOrder == null) return null;
+
+        workOrder.InvoiceDate = dto.InvoiceDate;
+        workOrder.InvoiceNotes = dto.InvoiceNotes;
+
+        await TouchCustomerAndVehicle(workOrder.VehicleId);
+        await _db.SaveChangesAsync();
+
+        var updatedWorkOrder = await GetWorkOrderAsync(workOrderId);
+        return updatedWorkOrder;
+    }
+
+    public async Task<byte[]?> GenerateInvoice(int workOrderId, bool estimate)
     {
         // Get Work Order
         var workOrder = await GetWorkOrderAsync(workOrderId);
@@ -245,7 +256,7 @@ public class WorkOrdersService
             ?? throw new InvalidOperationException("The database data is inconsistent");
 
         // Put Work Order, Vehicle and Customer together
-        var invoiceDataDto = new InvoiceDataDto(customer, vehicle, workOrder);
+        var invoiceDataDto = new InvoiceDataDto(customer, vehicle, workOrder, estimate);
 
         // Get File and bytes
         var pdfDoc = new InvoiceDocument(invoiceDataDto);
@@ -259,8 +270,11 @@ public class WorkOrdersService
         return taxFree ? 0m : taxRate;
     }
 
-    private async void TouchCustomerAndVehicle(Vehicle vehicle)
+    private async Task TouchCustomerAndVehicle(int vehicleId)
     {
+        var vehicle = await _db.Vehicles.FindAsync(vehicleId);
+        if (vehicle == null) return;
+
         var now = DateTime.UtcNow;
 
         vehicle.LastEdit = now;

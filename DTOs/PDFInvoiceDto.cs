@@ -13,18 +13,19 @@ public class Shop
 
 public class InvoiceDataDto
 {
-    public bool Estimate { get; set; } = false;
+    public bool Estimate { get; set; }
     public string InvoiceNumber { get; set; } = "";    
     public Shop Shop { get; set; }
     public Customer Customer { get; set; }
     public Vehicle Vehicle { get; set; }
     public WorkOrderDto WorkOrderDto {get; set;}
 
-    public InvoiceDataDto(Customer _customer, Vehicle _vehicle, WorkOrderDto _workOrderDto)
+    public InvoiceDataDto(Customer _customer, Vehicle _vehicle, WorkOrderDto _workOrderDto, bool estimate)
     {
         Customer = _customer;
         Vehicle = _vehicle;
         WorkOrderDto = _workOrderDto;
+        Estimate = estimate;
 
         Shop = new Shop();
     }

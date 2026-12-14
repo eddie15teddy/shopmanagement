@@ -33,7 +33,7 @@ public class WorkOrdersController : ControllerBase
 
         if (responseDto == null)
             return NotFound($"Vehicle with ID {vehicleId} does not exist");
-        else 
+        else
             return Ok(responseDto);
     }
 
@@ -51,7 +51,7 @@ public class WorkOrdersController : ControllerBase
     public async Task<IActionResult> Put(int work_order_id, UpdateWorkOrderDto dto)
     {
         var result = await _workOrdersService.UpdateWorkOrder(work_order_id, dto);
-        
+
         if (result == null)
             return NotFound($"Work order with  ID {work_order_id} does not exist");
         else
@@ -59,18 +59,32 @@ public class WorkOrdersController : ControllerBase
     }
 
     [HttpGet("api/work_orders/{work_order_id}/invoice")]
-    public async Task<IActionResult> GetInvoice(int work_order_id)
+    public async Task<IActionResult> GetInvoice(int work_order_id, [FromQuery] bool estimate)
     {
-        try {
-        var invoiceBytes = await _workOrdersService.GenerateInvoice(work_order_id);
-        
-        if(invoiceBytes == null)
-            return NotFound($"Work order with ID {work_order_id} was not found.");
+        try
+        {
+            var invoiceBytes = await _workOrdersService.GenerateInvoice(work_order_id, estimate);
 
-        return File(invoiceBytes, "application/pdf", "invoice.pdf");
-        } catch (InvalidOperationException e)
+            if (invoiceBytes == null)
+                return NotFound($"Work order with ID {work_order_id} was not found.");
+
+            return File(invoiceBytes, "application/pdf", "invoice.pdf");
+        }
+        catch (InvalidOperationException e)
         {
             return StatusCode(500, e.Message);
         }
     }
+
+    [HttpPut("api/work_orders/{work_order_id}/invoice")]
+    public async Task<IActionResult> UpdateInvoiceData(int work_order_id, UpdateInvoiceDataDto dto)
+    {
+        var result = await _workOrdersService.UpdateInvoiceData(work_order_id, dto);
+
+        if (result == null)
+            return NotFound($"Work order with ID {work_order_id} does not exist");
+        else
+            return Ok(result); 
+    }
+
 }

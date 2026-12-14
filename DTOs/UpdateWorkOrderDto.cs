@@ -4,7 +4,6 @@ public class UpdateWorkOrderDto
 {
     public DateOnly Date { get; set; }
     public string Notes { get; set; } = "";
-    public string InvoiceNotes { get; set; } = "";
     public bool TaxFree { get; set; } = false;
 
 

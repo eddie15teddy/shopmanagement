@@ -43,8 +43,10 @@ public class InvoiceDocument : IDocument
             row.ConstantItem(200).AlignRight().Column(col =>
             {
                 col.Item().Text(_data.Estimate ? "ESTIMATE" : "INVOICE").Bold().FontSize(20);
-                if (_data.Estimate == false)
+                if (!_data.Estimate) {
                     col.Item().Text($"Invoice Number: {_data.WorkOrderDto.WorkOrderId}");
+                    col.Item().Text($"Invoice Date: {_data.WorkOrderDto.InvoiceDate}");
+                }
 
                 // Get current date in Winnipeg (as opposed to server location)
                 var timeZoneId = OperatingSystem.IsWindows()
@@ -114,8 +116,9 @@ public class InvoiceDocument : IDocument
 
         col.Item().Row(row =>
         {
-            // Left side (Payments)
-            row.RelativeItem().AlignLeft().Element(c => ComposePaymentsTable(c, _data.WorkOrderDto.Payments));
+            if (!_data.Estimate)
+                // Left side (Payments)
+                row.RelativeItem().AlignLeft().Element(c => ComposePaymentsTable(c, _data.WorkOrderDto.Payments));
 
             // Right side (totals)
             row.ConstantItem(250).AlignRight().Element(ComposeTotals);

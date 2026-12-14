@@ -69,6 +69,7 @@ export type WorkOrder = {
   payments: PaymentLineItem[];
   notes: string;
   invoiceNotes: string;
+  invoiceDate: Date;
   taxFree: boolean;
 
   labourTotal: number;
@@ -91,6 +92,11 @@ export type UpdateWorkOrderRequest = {
   parts: PartLineItem[];
   payments: PaymentLineItem[];
 };
+
+export type UpdateInvoiceDataRequest = {
+  invoiceDate: string;
+  invoiceNotes: string;
+}
 
 export function createUpdateWorkOrderRequest(
   workOrder: WorkOrder,
