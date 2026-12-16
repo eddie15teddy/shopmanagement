@@ -53,7 +53,7 @@ public class WorkOrdersController : ControllerBase
         var result = await _workOrdersService.UpdateWorkOrder(work_order_id, dto);
 
         if (result == null)
-            return NotFound($"Work order with  ID {work_order_id} does not exist");
+            return NotFound($"Work order with ID {work_order_id} does not exist");
         else
             return Ok(result);
     }
@@ -84,7 +84,7 @@ public class WorkOrdersController : ControllerBase
         if (result == null)
             return NotFound($"Work order with ID {work_order_id} does not exist");
         else
-            return Ok(result); 
+            return Ok(result);
     }
 
 }

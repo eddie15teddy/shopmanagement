@@ -32,6 +32,10 @@ builder.Services.AddCors(option =>
     });
 });
 
+// Exception handler
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
 // Static files
 var app = builder.Build();
 
@@ -41,5 +45,6 @@ app.UseStaticFiles();
 // Setup
 app.UseCors("CORS");
 app.MapControllers();
+app.UseExceptionHandler();
 
 app.Run();
