@@ -16,8 +16,8 @@ export async function makeRequest<T>(
       body: body === undefined ? undefined : JSON.stringify(body),
     });
 
-    if (!response.ok)
-      throw new Error(`Http Error: ${response.status} ${response.statusText}`);
+    if (!response.ok) 
+      throw new Error(`${response.status} ${response.statusText} \n\n ${await response.text()}`);
 
     // responses with no body
     if (response.status === 204 || response.status === 205)
@@ -28,8 +28,9 @@ export async function makeRequest<T>(
     return (await response.json()) as T;
   } catch (e: unknown) {
     console.log(e);
+    const title = "Error\n";
     const msg = e instanceof Error ? e.message : String(e);
-    alert(msg);
+    alert(title + msg);
     return null;
   }
 }
