@@ -40,15 +40,17 @@ public class CustomersService
                 PhoneNumber = c.PhoneNumber,
                 Notes = c.Notes,
                 Address = c.Address,
-                TotalOwing = c.Vehicles
+                TotalOwing = Math.Round(
+                    c.Vehicles
                     .SelectMany(v => v.WorkOrders)
                     .SelectMany(wo => wo.WorkOrderLines.Select(line => new { line, wo.TaxRate }))
                     .Sum(x =>
                         x.line.Type == "payment"
                             ? -x.line.Cost
                             : (x.line.Type == "labour" || x.line.Type == "part")
-                                ? Math.Round(x.line.Cost * (1 + x.TaxRate), 2)
+                                ? x.line.Cost * (1 + x.TaxRate)
                                 : 0),
+                    2),
                 Vehicles = c.Vehicles
                     .OrderByDescending(v => v.LastEdit)
                     .Select(v => new VehicleDto
