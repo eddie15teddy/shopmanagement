@@ -45,7 +45,7 @@ public class InvoiceDocument : IDocument
                 col.Item().Text(_data.Estimate ? "ESTIMATE" : "INVOICE").Bold().FontSize(20);
                 if (!_data.Estimate) {
                     col.Item().Text($"Invoice Number: {_data.WorkOrderDto.WorkOrderId}");
-                    col.Item().Text($"Invoice Date: {_data.WorkOrderDto.InvoiceDate}");
+                    col.Item().Text($"Invoice Date: {_data.WorkOrderDto.InvoiceDate:yyyy-MM-dd}");
                 }
 
                 // Get current date in Winnipeg (as opposed to server location)
